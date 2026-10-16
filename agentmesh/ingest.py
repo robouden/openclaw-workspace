@@ -266,6 +266,79 @@ def ingest_opencode_db(conn, agent: str, db_path: str):
         print(f"[{agent}] +{posted} turns from {os.path.basename(db_path)}", flush=True)
 
 
+def ingest_opencode_v2(conn, agent: str, db_path: str):
+    """Tail OpenCode's newer `session_message` table (post-update schema) by rowid.
+
+    user rows: data.text; assistant rows: data.content[] blocks of type 'text'
+    (tool/reasoning blocks skipped). Assistant rows are posted only once
+    data.time.completed is set; an in-flight row halts the batch for retry."""
+    if not os.path.exists(db_path):
+        return
+    cursor_key = f"opencode-v2:{db_path}"
+    row = conn.execute(
+        "SELECT byte_offset FROM ingest_cursors WHERE path=%s", (cursor_key,)).fetchone()
+    last = row[0] if row else 0   # first run backfills the whole table
+    sq = sqlite3.connect(f"file:{db_path}?mode=ro", uri=True, timeout=5)
+    try:
+        has_v2 = sq.execute("SELECT 1 FROM sqlite_master WHERE name='session_message'").fetchone()
+        if not has_v2:
+            return
+        st = "session_v2" if sq.execute(
+            "SELECT 1 FROM sqlite_master WHERE name='session_v2'").fetchone() else "session"
+        rows = sq.execute(f"""
+            SELECT m.rowid, m.type, m.data, coalesce(s.title, '')
+            FROM session_message m
+            LEFT JOIN {st} s ON s.id = m.session_id
+            WHERE m.rowid > ? AND m.type IN ('user','assistant')
+            ORDER BY m.rowid
+        """, (last,)).fetchall()
+    finally:
+        sq.close()
+
+    posted = 0
+    for rowid, role, data, title in rows:
+        try:
+            d = json.loads(data)
+        except Exception:
+            last = rowid
+            continue
+        if role == "assistant":
+            t = d.get("time") or {}
+            if not t.get("completed"):
+                if time.time() * 1000 - (t.get("created") or 0) < 120_000:
+                    break   # probably still streaming; retry next poll
+                # stale/aborted turn: salvage whatever text it has and move on
+            text = "\n".join(b.get("text", "") for b in d.get("content") or []
+                             if isinstance(b, dict) and b.get("type") == "text")
+            mdl = d.get("model") or {}
+            model_label = f"{mdl.get('providerID')}/{mdl.get('id')}" if mdl.get("id") else None
+        else:
+            text = d.get("text") or ""
+            mdl = (d.get("metadata") or {}).get("model") or {}
+            model_label = f"{mdl.get('providerID')}/{mdl.get('modelID')}" if mdl.get("modelID") else None
+        last = rowid
+        text = text.strip()
+        if not text:
+            continue
+        meta = {"source": "ingest", "session": title}
+        if model_label:
+            meta["model"] = model_label
+        conn.execute(
+            """INSERT INTO messages (thread_id, agent, role, content, metadata)
+               VALUES (%s,%s,%s,%s,%s)""",
+            (thread_for(conn, agent), agent, role, text, json.dumps(meta)))
+        posted += 1
+
+    if row is None:
+        conn.execute("INSERT INTO ingest_cursors (path, byte_offset) VALUES (%s,%s)",
+                     (cursor_key, last))
+    elif last != row[0]:
+        conn.execute("UPDATE ingest_cursors SET byte_offset=%s, updated_at=now() WHERE path=%s",
+                     (last, cursor_key))
+    if posted:
+        print(f"[{agent}] +{posted} turns from {os.path.basename(db_path)} (session_message)", flush=True)
+
+
 def main():
     with psycopg.connect(DSN, autocommit=True) as conn:
         ensure_schema(conn)
@@ -286,6 +359,10 @@ def main():
                     ingest_opencode_db(conn, agent, db_path)
                 except Exception as e:
                     print(f"[{agent}] error on {db_path}: {e}", flush=True)
+                try:
+                    ingest_opencode_v2(conn, agent, db_path)
+                except Exception as e:
+                    print(f"[{agent}] v2 error on {db_path}: {e}", flush=True)
             time.sleep(POLL_SECONDS)
 
 
