@@ -640,6 +640,7 @@
         <div class="pfield"><label>City / District</label><input id="p_municipality" placeholder="宇陀市 / 宇陀郡御杖村"></div>
         <div class="pfield"><label>Area (大字/町名)</label><input id="p_area" placeholder="榛原檜牧"></div>
         <div class="pfield"><label>Address (番地・建物)</label><input id="p_address_line" placeholder="1026番地"></div>
+        <div class="pfield" style="grid-column:1/-1"><label>Full address (auto, for copy/print)</label><div style="display:flex;gap:8px"><input id="p_full_address" readonly style="flex:1"><button type="button" id="copyAddrBtn" style="padding:6px 12px;background:#404040;color:#DEDEDE;border:1px solid #505050;border-radius:4px;cursor:pointer;">Copy</button></div></div>
         <div class="pfield"><label>Last date (YYYY-MM-DD)</label><input id="p_last_date"></div>
         <div class="pfield"><label>Last note</label><textarea id="p_last_note" rows="4"></textarea></div>
         <div style="margin-top:16px;display:flex;gap:8px;justify-content:flex-end;">
@@ -1104,10 +1105,23 @@ const personForm = document.getElementById('personForm');
 const personModalBg = document.getElementById('personModalBg');
 const PERSON_FIELDS = ['name','kanji','category','role','org','phone','email','website','zip','prefecture','municipality','area','address_line','last_date','last_note'];
 
+function updateFullAddress() {
+  const g = f => document.getElementById('p_'+f).value.trim();
+  const z = g('zip');
+  const rest = [g('prefecture'), g('municipality'), g('area'), g('address_line')].filter(Boolean).join('');
+  document.getElementById('p_full_address').value = [z ? '〒'+z : '', rest].filter(Boolean).join(' ');
+}
+['zip','prefecture','municipality','area','address_line'].forEach(f => document.getElementById('p_'+f).addEventListener('input', updateFullAddress));
+document.getElementById('copyAddrBtn').addEventListener('click', () => {
+  const i = document.getElementById('p_full_address'); i.select();
+  (navigator.clipboard ? navigator.clipboard.writeText(i.value) : Promise.resolve(document.execCommand('copy')));
+});
+
 function openPersonDialog(p) {
   document.getElementById('personModalTitle').textContent = p ? 'Edit person' : 'Add person';
   document.getElementById('p_id').value = p ? p.id : '';
   PERSON_FIELDS.forEach(f => { document.getElementById('p_'+f).value = p ? (p[f]||'') : ''; });
+  updateFullAddress();
   document.getElementById('deletePersonBtn').style.display = p ? '' : 'none';
   personModalBg.classList.add('open');
 }
