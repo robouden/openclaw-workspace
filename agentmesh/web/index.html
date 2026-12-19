@@ -260,13 +260,13 @@
   @media (max-width:900px){ #vmForm{grid-template-columns:1fr;} }
 
 
-  #personForm, #chpForm { display:grid; grid-template-columns:1fr 1fr 1fr; gap:0 20px; }
+  #personForm, #chpForm, #hvForm { display:grid; grid-template-columns:1fr 1fr 1fr; gap:0 20px; }
   #outreachForm { display:grid; grid-template-columns:1fr 1fr; gap:0 20px; }
-  #personForm .pfield, #chpForm .pfield, #outreachForm .pfield { margin-top:10px; min-width:0; }
-  #personForm .pfield:has(textarea), #chpForm .pfield:has(textarea), #outreachForm .pfield:has(textarea),
-  #outreachForm .pfield:has(#o_contact), #personForm > div:last-child, #chpForm > div:last-child, #outreachForm > div:last-child { grid-column:1 / -1; }
+  #personForm .pfield, #chpForm .pfield, #hvForm .pfield, #outreachForm .pfield { margin-top:10px; min-width:0; }
+  #personForm .pfield:has(textarea), #chpForm .pfield:has(textarea), #hvForm .pfield:has(textarea), #outreachForm .pfield:has(textarea),
+  #outreachForm .pfield:has(#o_contact), #personForm > div:last-child, #chpForm > div:last-child, #hvForm > div:last-child, #outreachForm > div:last-child { grid-column:1 / -1; }
   #personForm .pfield:has(#p_name), #personForm .pfield:has(#p_org) { grid-column:span 1; }
-  @media (max-width:900px){ #personForm, #chpForm, #outreachForm { grid-template-columns:1fr; } }
+  @media (max-width:900px){ #personForm, #chpForm, #hvForm, #outreachForm { grid-template-columns:1fr; } }
 
   .loading {
     text-align: center;
@@ -369,6 +369,7 @@
   <button class="tab" data-tab="outreach">Outreach</button>
   <button class="tab" data-tab="chp">CHP Equipment</button>
   <button class="tab" data-tab="vm">Village Models</button>
+  <button class="tab" data-tab="hv">Harvesters</button>
 </div>
 
 <div id="chatsPane">
@@ -560,6 +561,73 @@
 </div>
 </div>
 
+<div id="hvPane" style="display:none">
+<div class="controls">
+  <input type="text" id="hvSearch" placeholder="Search maker, model, type, notes..." autocomplete="off">
+  <select id="hvDomesticFilter">
+    <option value="all">All makers</option>
+    <option value="yes">Domestic (Japan) only</option>
+    <option value="no">Foreign only</option>
+  </select>
+  <button id="addHvBtn" style="margin-left:auto;padding:9px 16px;background:#e58520;color:#1c1c1c;border:none;border-radius:4px;font-weight:600;cursor:pointer;">+ Add machine</button>
+</div>
+<div class="table-wrap">
+  <table id="hvTable" class="resizable">
+    <thead>
+      <tr>
+        <th data-hcol="maker" style="width:150px">Maker</th>
+        <th data-hcol="model" style="width:150px">Model</th>
+        <th data-hcol="machine_type" style="width:170px">Type</th>
+        <th data-hcol="country" style="width:90px">Country</th>
+        <th data-hcol="drive" style="width:90px">Drive</th>
+        <th data-hcol="engine" style="width:170px">Engine</th>
+        <th data-hcol="hp" style="width:60px">hp</th>
+        <th data-hcol="kw" style="width:60px">kW</th>
+        <th data-hcol="weight_t" style="width:80px">Weight (t)</th>
+        <th data-hcol="crane" style="width:170px">Crane</th>
+        <th data-hcol="lift_knm" style="width:80px">Lift kNm</th>
+        <th data-hcol="reach_m" style="width:80px">Reach m</th>
+        <th data-hcol="head" style="width:150px">Head</th>
+        <th data-hcol="winch" style="width:170px">Winch</th>
+        <th data-hcol="price_usd" style="width:100px">Price US$</th>
+        <th data-hcol="jp_distributor" style="width:160px">JP Distributor</th>
+        <th data-hcol="domestic_maker" style="width:90px">Domestic</th>
+        <th data-hcol="website" style="width:150px">Website</th>
+        <th data-hcol="source" style="width:190px">Source</th>
+        <th data-hcol="notes" style="width:380px">Notes</th>
+        <th></th>
+      </tr>
+      <tr class="filter-row">
+        <th><input type="text" data-filter-col="maker" placeholder="Maker..."></th>
+        <th><input type="text" data-filter-col="model" placeholder="Model..."></th>
+        <th><input type="text" data-filter-col="machine_type" placeholder="Type..."></th>
+        <th><input type="text" data-filter-col="country" placeholder="Country..."></th>
+        <th><input type="text" data-filter-col="drive" placeholder="Drive..."></th>
+        <th><input type="text" data-filter-col="engine" placeholder="Engine..."></th>
+        <th><input type="text" data-filter-col="hp" placeholder="hp..."></th>
+        <th><input type="text" data-filter-col="kw" placeholder="kW..."></th>
+        <th><input type="text" data-filter-col="weight_t" placeholder="Weight (t)..."></th>
+        <th><input type="text" data-filter-col="crane" placeholder="Crane..."></th>
+        <th><input type="text" data-filter-col="lift_knm" placeholder="Lift kNm..."></th>
+        <th><input type="text" data-filter-col="reach_m" placeholder="Reach m..."></th>
+        <th><input type="text" data-filter-col="head" placeholder="Head..."></th>
+        <th><input type="text" data-filter-col="winch" placeholder="Winch..."></th>
+        <th><input type="text" data-filter-col="price_usd" placeholder="Price US$..."></th>
+        <th><input type="text" data-filter-col="jp_distributor" placeholder="JP Distributor..."></th>
+        <th><input type="text" data-filter-col="domestic_maker" placeholder="Domestic..."></th>
+        <th><input type="text" data-filter-col="website" placeholder="Website..."></th>
+        <th><input type="text" data-filter-col="source" placeholder="Source..."></th>
+        <th><input type="text" data-filter-col="notes" placeholder="Notes..."></th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody id="hvTbody">
+      <tr><td colspan="21" class="loading">Loading...</td></tr>
+    </tbody>
+  </table>
+</div>
+</div>
+
 <div id="vmPane" style="display:none">
 <div class="controls">
   <input type="text" id="vmSearch" placeholder="Search all columns..." autocomplete="off">
@@ -673,6 +741,45 @@
         <div style="margin-top:16px;display:flex;gap:8px;justify-content:flex-end;">
           <button type="button" id="deleteOutreachBtn" style="padding:9px 16px;background:transparent;color:#e07070;border:1px solid #e0707055;border-radius:4px;cursor:pointer;">Delete</button>
           <button type="button" id="outreachCancelBtn" style="padding:9px 16px;background:#404040;color:#DEDEDE;border:1px solid #505050;border-radius:4px;cursor:pointer;">Cancel</button>
+          <button type="submit" style="padding:9px 16px;background:#e58520;color:#1c1c1c;border:none;border-radius:4px;font-weight:600;cursor:pointer;">Save</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<div class="modal-bg" id="hvModalBg">
+  <div class="modal" id="hvModal" style="max-width:1100px;">
+    <div class="modal-header">
+      <span class="close" id="hvModalClose">&times;</span>
+      <h3 id="hvModalTitle">Add machine</h3>
+    </div>
+    <div class="modal-body" style="padding:16px 32px 24px;overflow-y:auto;flex:1;">
+      <form id="hvForm">
+        <input type="hidden" id="h_id">
+        <div class="pfield"><label>Maker</label><input id="h_maker" required></div>
+        <div class="pfield"><label>Model</label><input id="h_model"></div>
+        <div class="pfield"><label>Type</label><input id="h_machine_type"></div>
+        <div class="pfield"><label>Country</label><input id="h_country"></div>
+        <div class="pfield"><label>Drive</label><input id="h_drive"></div>
+        <div class="pfield"><label>Engine</label><input id="h_engine"></div>
+        <div class="pfield"><label>hp</label><input id="h_hp"></div>
+        <div class="pfield"><label>kW</label><input id="h_kw"></div>
+        <div class="pfield"><label>Weight (t)</label><input id="h_weight_t"></div>
+        <div class="pfield"><label>Crane</label><input id="h_crane"></div>
+        <div class="pfield"><label>Lift kNm</label><input id="h_lift_knm"></div>
+        <div class="pfield"><label>Reach m</label><input id="h_reach_m"></div>
+        <div class="pfield"><label>Head</label><input id="h_head"></div>
+        <div class="pfield"><label>Winch</label><input id="h_winch"></div>
+        <div class="pfield"><label>Price US$</label><input id="h_price_usd"></div>
+        <div class="pfield"><label>JP Distributor</label><input id="h_jp_distributor"></div>
+        <div class="pfield"><label><input type="checkbox" id="h_domestic_maker" style="width:auto;margin-right:6px;">Domestic (Japan) maker</label></div>
+        <div class="pfield"><label>Website</label><input id="h_website"></div>
+        <div class="pfield"><label>Source</label><input id="h_source"></div>
+        <div class="pfield"><label>Notes</label><textarea id="h_notes" rows="6"></textarea></div>
+        <div style="margin-top:16px;display:flex;gap:8px;justify-content:flex-end;">
+          <button type="button" id="deleteHvBtn" style="padding:9px 16px;background:transparent;color:#e07070;border:1px solid #e0707055;border-radius:4px;cursor:pointer;">Delete</button>
+          <button type="button" id="hvCancelBtn" style="padding:9px 16px;background:#404040;color:#DEDEDE;border:1px solid #505050;border-radius:4px;cursor:pointer;">Cancel</button>
           <button type="submit" style="padding:9px 16px;background:#e58520;color:#1c1c1c;border:none;border-radius:4px;font-weight:600;cursor:pointer;">Save</button>
         </div>
       </form>
@@ -1010,10 +1117,12 @@ document.querySelectorAll('.tabs .tab').forEach(btn => {
     document.getElementById('outreachPane').style.display  = tab === 'outreach' ? '' : 'none';
     document.getElementById('chpPane').style.display  = tab === 'chp' ? '' : 'none';
     document.getElementById('vmPane').style.display  = tab === 'vm' ? '' : 'none';
+    document.getElementById('hvPane').style.display  = tab === 'hv' ? '' : 'none';
     if (tab === 'people' && !peopleLoaded) fetchPeople();
     if (tab === 'outreach' && !outreachLoaded) fetchOutreach();
     if (tab === 'chp' && !chpLoaded) fetchChp();
     if (tab === 'vm' && !vmLoaded) fetchVm();
+    if (tab === 'hv' && !hvLoaded) fetchHv();
   });
 });
 
@@ -1397,6 +1506,134 @@ document.getElementById('deleteChpBtn').addEventListener('click', async () => {
   await fetch('chp_equipment.php?id=' + id, { method: 'DELETE' });
   chpModalBg.classList.remove('open');
   await fetchChp();
+});
+
+// ---- Harvesters tab ----
+let hvRows = [];
+let hvLoaded = false;
+let hvSearch = '';
+let hvDomestic = 'all';
+let hvSortCol = 'price_usd';
+let hvSortAsc = true;
+const hvColFilters = {};
+const HV_FIELDS = ["maker", "model", "machine_type", "country", "drive", "engine", "hp", "kw", "weight_t", "crane", "lift_knm", "reach_m", "head", "winch", "price_usd", "jp_distributor", "website", "source", "notes"];
+
+async function fetchHv() {
+  const res = await fetch('harvesters.php');
+  const data = await res.json();
+  hvRows = data.rows || [];
+  hvLoaded = true;
+  wireColumnFilters('hvTable', hvColFilters, renderHv);
+  renderHv();
+}
+
+function hvIsJp(c) { return c.domestic_maker === true || c.domestic_maker === 't'; }
+
+function renderHv() {
+  const q = hvSearch.toLowerCase();
+  let rows = hvRows.filter(c =>
+    (hvDomestic === 'all' || (hvDomestic === 'yes') === hvIsJp(c)) &&
+    (!q || HV_FIELDS.map(f => c[f]||'').join(' ').toLowerCase().includes(q)) &&
+    matchesColumnFilters(c, hvColFilters)
+  );
+  rows.sort((a,b) => {
+    const av = (a[hvSortCol]||'').toString().toLowerCase();
+    const bv = (b[hvSortCol]||'').toString().toLowerCase();
+    const an = parseFloat(av), bn = parseFloat(bv);
+    if (!isNaN(an) && !isNaN(bn) && an !== bn) return hvSortAsc ? an - bn : bn - an;
+    if (isNaN(an) !== isNaN(bn)) return isNaN(an) ? 1 : -1;
+    if (av < bv) return hvSortAsc ? -1 : 1;
+    if (av > bv) return hvSortAsc ? 1 : -1;
+    return 0;
+  });
+
+  const tbody = document.getElementById('hvTbody');
+  if (!rows.length) {
+    tbody.innerHTML = '<tr><td colspan="21" class="loading">No results found.</td></tr>';
+    return;
+  }
+  const nw = f => `<td style="white-space:nowrap">${escapeHtml(f||'')}</td>`;
+  tbody.innerHTML = rows.map(c => `
+    <tr>
+      <td>${escapeHtml(c.maker||'')}${hvIsJp(c) ? ' <span class="pill" style="background:#3a5f3a">JP</span>' : ''}</td>
+      <td>${escapeHtml(c.model||'')}</td>
+      <td>${escapeHtml(c.machine_type||'')}</td>
+      ${nw(c.country)}${nw(c.drive)}
+      <td>${escapeHtml(c.engine||'')}</td>
+      ${nw(c.hp)}${nw(c.kw)}${nw(c.weight_t)}
+      <td>${escapeHtml(c.crane||'')}</td>
+      ${nw(c.lift_knm)}${nw(c.reach_m)}
+      <td>${escapeHtml(c.head||'')}</td>
+      <td>${escapeHtml(c.winch||'')}</td>
+      <td style="white-space:nowrap">${c.price_usd && !isNaN(Number(c.price_usd)) ? '$' + Number(c.price_usd).toLocaleString('en-US') : escapeHtml(c.price_usd||'')}</td>
+      <td>${linkify(c.jp_distributor||'', {email:true})}</td>
+      <td style="white-space:nowrap">${hvIsJp(c) ? '<span class="pill" style="background:#3a5f3a">JP</span>' : '<span style="color:#888">foreign</span>'}</td>
+      <td>${linkify(c.website||'')}</td>
+      <td style="color:#888;font-size:0.85em">${escapeHtml(c.source||'')}</td>
+      <td style="color:#b0b0b0;font-size:0.85em">${linkify(c.notes||'')}</td>
+      <td class="pactions"><button onclick="editHv(${c.id})">Edit</button></td>
+    </tr>
+  `).join('');
+  makeTableResizable('hvTable');
+}
+
+document.getElementById('hvSearch').addEventListener('input', e => {
+  hvSearch = e.target.value.trim();
+  renderHv();
+});
+document.getElementById('hvDomesticFilter').addEventListener('change', e => {
+  hvDomestic = e.target.value;
+  renderHv();
+});
+document.querySelectorAll('th[data-hcol]').forEach(th => {
+  th.addEventListener('click', () => {
+    const col = th.dataset.hcol;
+    if (hvSortCol === col) hvSortAsc = !hvSortAsc;
+    else { hvSortCol = col; hvSortAsc = true; }
+    renderHv();
+  });
+});
+
+const hvForm = document.getElementById('hvForm');
+const hvModalBg = document.getElementById('hvModalBg');
+
+function openHvDialog(c) {
+  document.getElementById('hvModalTitle').textContent = c ? 'Edit machine' : 'Add machine';
+  document.getElementById('h_id').value = c ? c.id : '';
+  HV_FIELDS.forEach(f => { document.getElementById('h_'+f).value = c ? (c[f]||'') : ''; });
+  document.getElementById('h_domestic_maker').checked = c ? hvIsJp(c) : false;
+  document.getElementById('deleteHvBtn').style.display = c ? '' : 'none';
+  hvModalBg.classList.add('open');
+}
+
+document.getElementById('addHvBtn').addEventListener('click', () => openHvDialog(null));
+document.getElementById('hvCancelBtn').addEventListener('click', () => hvModalBg.classList.remove('open'));
+document.getElementById('hvModalClose').addEventListener('click', () => hvModalBg.classList.remove('open'));
+hvModalBg.addEventListener('click', e => { if (e.target === hvModalBg) hvModalBg.classList.remove('open'); });
+
+window.editHv = (id) => openHvDialog(hvRows.find(c => c.id === id));
+
+hvForm.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const id = document.getElementById('h_id').value;
+  const payload = {};
+  HV_FIELDS.forEach(f => { payload[f] = document.getElementById('h_'+f).value; });
+  payload.domestic_maker = document.getElementById('h_domestic_maker').checked;
+  if (id) {
+    await fetch('harvesters.php?id=' + id, { method: 'PUT', headers: {'Content-Type':'application/json'}, body: JSON.stringify(payload) });
+  } else {
+    await fetch('harvesters.php', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify(payload) });
+  }
+  hvModalBg.classList.remove('open');
+  await fetchHv();
+});
+
+document.getElementById('deleteHvBtn').addEventListener('click', async () => {
+  const id = document.getElementById('h_id').value;
+  if (!id || !confirm('Delete this machine?')) return;
+  await fetch('harvesters.php?id=' + id, { method: 'DELETE' });
+  hvModalBg.classList.remove('open');
+  await fetchHv();
 });
 
 // ---- Village Models tab ----
