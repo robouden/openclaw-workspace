@@ -39,3 +39,7 @@ code/anytype-local/anytype-local-sync
 full.jsonl
 sessions/
 agentmesh/
+.vscode/
+.omc/
+__pycache__/
+*.pyc
