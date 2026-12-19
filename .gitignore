@@ -38,3 +38,4 @@ code/anytype-local/anytype-local-sync
 # Entire / session transcript exports (may contain API keys captured during conversations)
 full.jsonl
 sessions/
+agentmesh/
