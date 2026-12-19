@@ -74,19 +74,12 @@ class AnyTypeClient {
     });
   }
 
-  async createObject({ typeKey = 'page', name, description = '', content = '' }) {
+  async createObject({ typeKey = 'note', name, content = '' }) {
     if (!this.spaceId) throw new Error('spaceId is required');
 
-    const data = {
-      type_key: typeKey,
-      name: name,
-      description: description,
-      snippet: content.substring(0, 500) // Preview text
-    };
-
-    return this.request('POST', 
+    return this.request('POST',
       `/v1/spaces/${this.spaceId}/objects`,
-      data
+      { type_key: typeKey, name, body: content }
     );
   }
 
